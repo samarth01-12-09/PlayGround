@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#07111a" />
+  <title>SKYWARD — Flight Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="scene"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Skyward home"><span class="brand-mark">S</span><span>SKYWARD<small>FLIGHT OPERATIONS</small></span></a>
+      <div class="top-center"><span class="live-dot"></span><span id="flight-state">FLIGHT READY</span><i></i><span id="location-label">CASCADIA · KPDX</span></div>
+      <button class="icon-button" id="sound-toggle" aria-label="Toggle sound">◖))</button>
+    </header>
+
+    <main class="hud" id="flight-hud">
+      <section class="left-stack">
+        <div class="instrument speed-card"><span class="eyebrow">INDICATED AIRSPEED</span><div><strong id="speed-readout">000</strong><span class="unit">KTS</span></div><div class="meter"><span id="speed-meter"></span></div><small id="mach-readout">MACH 0.00</small></div>
+        <div class="instrument alt-card"><span class="eyebrow">BARO ALTITUDE</span><div><strong id="alt-readout">00000</strong><span class="unit">FT</span></div><div class="minor-row"><span>VS</span><b id="vs-readout">+000</b><span>FPM</span></div></div>
+      </section>
+      <section class="center-stack"><div class="flight-tag"><span class="tag-icon">✦</span><span id="aircraft-label">F-22 RAPTOR</span><b>•</b><span id="mode-label">AIRBORNE</span></div><div class="crosshair"><span></span><i></i></div></section>
+      <section class="right-stack">
+        <div class="instrument heading-card"><span class="eyebrow">HEADING</span><div><strong id="heading-readout">000</strong><span class="unit">°</span></div><div class="compass"><span>N</span><i id="compass-needle"></i></div></div>
+        <div class="instrument systems-card"><div class="system-row"><span class="eyebrow">FUEL</span><b class="unlimited">∞ UNLIMITED</b></div><div class="system-row"><span class="eyebrow">GEAR</span><b id="gear-status" class="system-value">DOWN</b></div><div class="system-row"><span class="eyebrow">ORDNANCE</span><b class="unlimited">∞ READY</b></div><div class="system-row"><span class="eyebrow">G-FORCE</span><b id="g-readout" class="system-value">1.0 G</b></div></div>
+      </section>
+      <div class="bottom-left"><div class="mini-map"><canvas id="map" width="190" height="190"></canvas><div class="map-label">TACTICAL MAP <span>••</span></div></div><div class="nav-readout"><span class="eyebrow">NEXT FIELD</span><b id="nearest-name">COLUMBIA FIELD</b><small><span id="nearest-distance">04.8</span> NM · <span id="nearest-heading">270</span>°</small></div></div>
+      <div class="bottom-right"><div class="control-hint"><kbd>W A S D</kbd><span>FLIGHT CONTROLS</span></div><div class="control-hint"><kbd>SHIFT</kbd><span>AFTERBURNER</span></div></div>
+      <div class="toast" id="toast"></div>
+    </main>
+
+    <section class="overlay boot-overlay" id="boot-screen">
+      <div class="boot-backdrop"></div><div class="boot-content">
+        <div class="boot-kicker"><span class="live-dot"></span> PACIFIC NORTHWEST · TRAINING SECTOR 07</div>
+        <div class="boot-title">OWN<br />THE <em>SKY.</em></div>
+        <p class="boot-copy">A fast, free-flight sandbox. Climb above the Cascades, run the valleys, then put it down at any field.</p>
+        <div class="boot-actions"><button class="primary-button" id="launch-button">ENTER FLIGHT DECK <span>↗</span></button><div class="boot-stats"><div><b>∞</b><small>FUEL</small></div><i></i><div><b>08</b><small>AIRFIELDS</small></div><i></i><div><b>Mach 2+</b><small>TOP SPEED</small></div></div></div>
+        <div class="setup-card"><div class="setup-title">PILOT INPUT <span>CHOOSE YOUR CONTROL</span></div><div class="choice-row"><button class="choice active" data-input="yoke"><span class="choice-icon">⌘</span><b>YOKE</b><small>KEYBOARD / STICK</small></button><button class="choice" data-input="gyro"><span class="choice-icon">◉</span><b>GYRO</b><small>MOUSE / MOTION</small></button></div></div>
+        <div class="boot-foot"><span>F-22 RAPTOR · BLOCK 50</span><span>FLIGHT MODEL 2.4.1</span></div>
+      </div><div class="boot-right"><div class="vertical-label">NORTHWEST AIR DEFENSE COMMAND</div><div class="boot-coordinates">45°35' N<br />122°36' W</div></div>
+    </section>
+
+    <section class="overlay pause-overlay hidden" id="pause-screen"><div class="modal-card"><span class="eyebrow">FLIGHT CONTROL</span><h2>PAUSED</h2><p>Take a breath. The sky can wait.</p><button class="primary-button" id="resume-button">RESUME FLIGHT <span>↗</span></button><div class="pause-options"><button id="camera-button">CAMERA <b>CHASE</b></button><button id="input-button">INPUT <b>YOKE</b></button><button id="restart-button">RESTART <b>↻</b></button></div><div class="key-help">ESC RESUME <i>·</i> C CAMERA <i>·</i> G GEAR <i>·</i> F FLAPS <i>·</i> SPACE FIRE</div></div></section>
+    <section class="overlay crash-overlay hidden" id="crash-screen"><div class="modal-card crash-card"><span class="eyebrow danger">FLIGHT TERMINATED</span><h2>HARD<br /><em>LANDING.</em></h2><p id="crash-copy">Aircraft systems offline. Return to a field and try again.</p><div class="crash-actions"><button class="primary-button" id="respawn-button">NEAREST AIRFIELD <span>↗</span></button><button class="secondary-button" id="crash-restart">RESTART HERE</button></div><small>YOUR AIRCRAFT WILL BE REPLACED · FUEL AND ORDNANCE RESTORED</small></div></section>
+    <section class="airport-panel hidden" id="airport-panel"><div><span class="eyebrow">AIRFIELD · SAFE TO WALK</span><h2 id="field-title">COLUMBIA FIELD</h2><p>On foot · walk up to any aircraft to fly it</p></div><button id="return-flight" class="secondary-button">BACK TO FLIGHT <span>↗</span></button><span class="walk-hint"><kbd>W A S D</kbd> WALK <kbd>E</kbd> ENTER AIRCRAFT <kbd>ESC</kbd> EXIT</span></section>
+    <div class="reticle-message" id="reticle-message"></div>
+    <footer class="footer-hud"><span>SIMULATION · FREE FLIGHT</span><span id="camera-label">CHASE CAM <i>·</i> CYCLE [C]</span><span>FLIGHT ASSIST <b>ON</b></span></footer>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
